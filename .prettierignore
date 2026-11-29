@@ -1,0 +1,12 @@
+node_modules
+dist
+data
+.pnpm-store
+pnpm-lock.yaml
+docs
+.github
+README.md
+*.yaml
+*.yml
+*.log
+.DS_Store

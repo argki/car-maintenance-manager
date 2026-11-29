@@ -1,0 +1,21 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: car-maintenance-manager
+    ports:
+      - "127.0.0.1:3458:3458"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3458
+      - DATA_FILE=/app/data/maintenance.json
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3458/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
