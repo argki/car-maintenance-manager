@@ -451,6 +451,7 @@ export function ManagementPanel({
                   <div
                     style={{
                       display: 'flex',
+                      flexWrap: 'wrap',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 8,
@@ -480,15 +481,7 @@ export function ManagementPanel({
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {vCustomFields.map((field) => (
-                        <div
-                          key={field.id}
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'minmax(140px, 1fr) minmax(180px, 1.5fr) auto',
-                            gap: 8,
-                            alignItems: 'center',
-                          }}
-                        >
+                        <div key={field.id} className="custom-field-row">
                           <input
                             type="text"
                             className="input"
@@ -614,76 +607,153 @@ export function ManagementPanel({
                       バージョン項目を追加」から登録してください。
                     </p>
                   ) : (
-                    <div className="table-wrap">
-                      <table className="maint-table">
-                        <thead>
-                          <tr>
-                            <th>項目</th>
-                            <th>現在バージョン</th>
-                            <th>最終更新日</th>
-                            <th>更新方法</th>
-                            <th>確認画面パス</th>
-                            <th>操作</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {vehicleSystemVersions.map((sv) => {
-                            const label =
-                              sv.category === 'custom'
-                                ? sv.name || SYSTEM_VERSION_CATEGORY_LABELS.custom
-                                : SYSTEM_VERSION_CATEGORY_LABELS[sv.category];
-                            const performer =
-                              sv.performer ??
-                              (sv.shopName?.trim()
-                                ? 'shop'
-                                : sv.updateMethod?.trim() &&
-                                    !/^(セルフ|OTA|Wi-Fi|USB|SD|自己)/i.test(sv.updateMethod.trim())
+                    <>
+                      <div className="table-wrap">
+                        <table className="maint-table">
+                          <thead>
+                            <tr>
+                              <th>項目</th>
+                              <th>現在バージョン</th>
+                              <th>最終更新日</th>
+                              <th>更新方法</th>
+                              <th>確認画面パス</th>
+                              <th>操作</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {vehicleSystemVersions.map((sv) => {
+                              const label =
+                                sv.category === 'custom'
+                                  ? sv.name || SYSTEM_VERSION_CATEGORY_LABELS.custom
+                                  : SYSTEM_VERSION_CATEGORY_LABELS[sv.category];
+                              const performer =
+                                sv.performer ??
+                                (sv.shopName?.trim()
                                   ? 'shop'
-                                  : sv.updateMethod?.trim()
-                                    ? 'self'
-                                    : null);
-                            const shopLabel =
-                              sv.shopName?.trim() ||
-                              (performer === 'shop' ? sv.updateMethod?.trim() : '');
-                            return (
-                              <tr key={sv.id}>
-                                <td>
-                                  <strong>{label}</strong>
-                                </td>
-                                <td>{sv.currentVersion || '—'}</td>
-                                <td>
-                                  {sv.updatedDate ? formatDateWithWareki(sv.updatedDate) : '—'}
-                                </td>
-                                <td>
-                                  {performer ? (
-                                    <>
-                                      <span className={`performer-badge ${performer}`}>
-                                        {performer === 'self' ? 'セルフ' : '店舗'}
-                                      </span>
-                                      {shopLabel ? ` ${shopLabel}` : ''}
-                                    </>
-                                  ) : (
-                                    '—'
-                                  )}
-                                </td>
-                                <td style={{ fontSize: '0.78rem', color: '#475569' }}>
-                                  {sv.menuPathHint || '—'}
-                                </td>
-                                <td>
-                                  <button
-                                    type="button"
-                                    className="btn btn-sm"
-                                    onClick={() => setSvModal({ isOpen: true, editing: sv })}
-                                  >
-                                    <Edit3 size={13} /> 編集
-                                  </button>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                                  : sv.updateMethod?.trim() &&
+                                      !/^(セルフ|OTA|Wi-Fi|USB|SD|自己)/i.test(
+                                        sv.updateMethod.trim(),
+                                      )
+                                    ? 'shop'
+                                    : sv.updateMethod?.trim()
+                                      ? 'self'
+                                      : null);
+                              const shopLabel =
+                                sv.shopName?.trim() ||
+                                (performer === 'shop' ? sv.updateMethod?.trim() : '');
+                              return (
+                                <tr key={sv.id}>
+                                  <td>
+                                    <strong>{label}</strong>
+                                  </td>
+                                  <td>{sv.currentVersion || '—'}</td>
+                                  <td>
+                                    {sv.updatedDate ? formatDateWithWareki(sv.updatedDate) : '—'}
+                                  </td>
+                                  <td>
+                                    {performer ? (
+                                      <>
+                                        <span className={`performer-badge ${performer}`}>
+                                          {performer === 'self' ? 'セルフ' : '店舗'}
+                                        </span>
+                                        {shopLabel ? ` ${shopLabel}` : ''}
+                                      </>
+                                    ) : (
+                                      '—'
+                                    )}
+                                  </td>
+                                  <td style={{ fontSize: '0.78rem', color: '#475569' }}>
+                                    {sv.menuPathHint || '—'}
+                                  </td>
+                                  <td>
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm"
+                                      onClick={() => setSvModal({ isOpen: true, editing: sv })}
+                                    >
+                                      <Edit3 size={13} /> 編集
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* 狭幅コンパクトカードリスト (<= 1100px) */}
+                      <div className="card-list-narrow">
+                        {vehicleSystemVersions.map((sv) => {
+                          const label =
+                            sv.category === 'custom'
+                              ? sv.name || SYSTEM_VERSION_CATEGORY_LABELS.custom
+                              : SYSTEM_VERSION_CATEGORY_LABELS[sv.category];
+                          const performer =
+                            sv.performer ??
+                            (sv.shopName?.trim()
+                              ? 'shop'
+                              : sv.updateMethod?.trim() &&
+                                  !/^(セルフ|OTA|Wi-Fi|USB|SD|自己)/i.test(sv.updateMethod.trim())
+                                ? 'shop'
+                                : sv.updateMethod?.trim()
+                                  ? 'self'
+                                  : null);
+                          const shopLabel =
+                            sv.shopName?.trim() ||
+                            (performer === 'shop' ? sv.updateMethod?.trim() : '');
+                          return (
+                            <article key={sv.id} className="narrow-card ok">
+                              <div className="narrow-card-head">
+                                <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{label}</div>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm"
+                                  onClick={() => setSvModal({ isOpen: true, editing: sv })}
+                                >
+                                  <Edit3 size={13} /> 編集
+                                </button>
+                              </div>
+
+                              <div className="narrow-card-grid">
+                                <div className="narrow-card-kv">
+                                  <span className="narrow-card-label">現在バージョン</span>
+                                  <span className="narrow-card-val">
+                                    {sv.currentVersion || '—'}
+                                  </span>
+                                </div>
+                                <div className="narrow-card-kv">
+                                  <span className="narrow-card-label">最終更新日</span>
+                                  <span className="narrow-card-val">
+                                    {sv.updatedDate ? formatDateWithWareki(sv.updatedDate) : '—'}
+                                  </span>
+                                </div>
+                                <div className="narrow-card-kv">
+                                  <span className="narrow-card-label">更新方法</span>
+                                  <span className="narrow-card-val">
+                                    {performer ? (
+                                      <>
+                                        <span className={`performer-badge ${performer}`}>
+                                          {performer === 'self' ? 'セルフ' : '店舗'}
+                                        </span>
+                                        {shopLabel ? ` ${shopLabel}` : ''}
+                                      </>
+                                    ) : (
+                                      '—'
+                                    )}
+                                  </span>
+                                </div>
+                                <div className="narrow-card-kv">
+                                  <span className="narrow-card-label">確認画面パス</span>
+                                  <span className="narrow-card-val" style={{ color: '#475569' }}>
+                                    {sv.menuPathHint || '—'}
+                                  </span>
+                                </div>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    </>
                   )}
                 </>
               )}
@@ -736,70 +806,118 @@ export function ManagementPanel({
                       カスタマイズ項目を追加」から登録してください。
                     </p>
                   ) : (
-                    <div className="table-wrap">
-                      <table className="maint-table">
-                        <thead>
-                          <tr>
-                            <th>項目名 / 機能</th>
-                            <th>変更場所</th>
-                            <th>選択肢 / 初期設定</th>
-                            <th>現在の設定状態</th>
-                            <th>操作</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {vehicleCustomizations
-                            .filter((c) => {
-                              if (custChangedOnly && c.currentValue === c.defaultValue)
-                                return false;
-                              const q = custSearch.trim().toLowerCase();
-                              if (!q) return true;
-                              return [c.name, c.category, c.description ?? '', c.currentValue]
-                                .join(' ')
-                                .toLowerCase()
-                                .includes(q);
-                            })
-                            .map((c) => {
+                    (() => {
+                      const filteredCustomizations = vehicleCustomizations.filter((c) => {
+                        if (custChangedOnly && c.currentValue === c.defaultValue) return false;
+                        const q = custSearch.trim().toLowerCase();
+                        if (!q) return true;
+                        return [c.name, c.category, c.description ?? '', c.currentValue]
+                          .join(' ')
+                          .toLowerCase()
+                          .includes(q);
+                      });
+
+                      if (filteredCustomizations.length === 0) {
+                        return (
+                          <p style={{ color: '#64748b', fontSize: '0.88rem' }}>
+                            条件に一致するカスタマイズ項目がありません。
+                          </p>
+                        );
+                      }
+
+                      return (
+                        <>
+                          <div className="table-wrap">
+                            <table className="maint-table">
+                              <thead>
+                                <tr>
+                                  <th>項目名 / 機能</th>
+                                  <th>変更場所</th>
+                                  <th>選択肢 / 初期設定</th>
+                                  <th>現在の設定状態</th>
+                                  <th>操作</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {filteredCustomizations.map((c) => {
+                                  const isChanged =
+                                    c.defaultValue !== '' && c.currentValue !== c.defaultValue;
+                                  return (
+                                    <tr
+                                      key={c.id}
+                                      className={isChanged ? 'maint-row due_soon' : ''}
+                                    >
+                                      <td>
+                                        <strong>{c.name}</strong>
+                                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                                          {c.category}
+                                          {c.description ? ` — ${c.description}` : ''}
+                                        </div>
+                                      </td>
+                                      <td>
+                                        <span
+                                          className={`performer-badge ${c.scope === 'dealer' ? 'shop' : 'self'}`}
+                                        >
+                                          {c.scope === 'cid'
+                                            ? 'CID設定'
+                                            : c.scope === 'dealer'
+                                              ? '販売店のみ'
+                                              : 'CID / 販売店'}
+                                        </span>
+                                      </td>
+                                      <td style={{ fontSize: '0.8rem' }}>
+                                        <div>選択肢: {c.availableOptions || '—'}</div>
+                                        <div style={{ color: '#64748b' }}>
+                                          初期: {c.defaultValue || '—'}
+                                        </div>
+                                      </td>
+                                      <td>
+                                        <span>{c.currentValue || '—'}</span>
+                                        {isChanged && (
+                                          <span
+                                            className="status-badge due_soon"
+                                            style={{ marginLeft: 8 }}
+                                          >
+                                            変更済
+                                          </span>
+                                        )}
+                                      </td>
+                                      <td>
+                                        <button
+                                          type="button"
+                                          className="btn btn-sm"
+                                          onClick={() => setCustModal({ isOpen: true, editing: c })}
+                                        >
+                                          <Edit3 size={13} /> 編集
+                                        </button>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+
+                          {/* 狭幅コンパクトカードリスト (<= 1100px) */}
+                          <div className="card-list-narrow">
+                            {filteredCustomizations.map((c) => {
                               const isChanged =
                                 c.defaultValue !== '' && c.currentValue !== c.defaultValue;
                               return (
-                                <tr key={c.id} className={isChanged ? 'maint-row due_soon' : ''}>
-                                  <td>
-                                    <strong>{c.name}</strong>
-                                    <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                                      {c.category}
-                                      {c.description ? ` — ${c.description}` : ''}
+                                <article
+                                  key={c.id}
+                                  className={`narrow-card ${isChanged ? 'due_soon' : 'ok'}`}
+                                >
+                                  <div className="narrow-card-head">
+                                    <div>
+                                      <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                                        {c.name}
+                                      </div>
+                                      <div style={{ fontSize: '0.76rem', color: '#64748b' }}>
+                                        {c.category}
+                                        {c.description ? ` — ${c.description}` : ''}
+                                      </div>
                                     </div>
-                                  </td>
-                                  <td>
-                                    <span
-                                      className={`performer-badge ${c.scope === 'dealer' ? 'shop' : 'self'}`}
-                                    >
-                                      {c.scope === 'cid'
-                                        ? 'CID設定'
-                                        : c.scope === 'dealer'
-                                          ? '販売店のみ'
-                                          : 'CID / 販売店'}
-                                    </span>
-                                  </td>
-                                  <td style={{ fontSize: '0.8rem' }}>
-                                    <div>選択肢: {c.availableOptions || '—'}</div>
-                                    <div style={{ color: '#64748b' }}>
-                                      初期: {c.defaultValue || '—'}
-                                    </div>
-                                  </td>
-                                  <td>
-                                    <span>{c.currentValue || '—'}</span>
-                                    {isChanged && (
-                                      <span
-                                        className="status-badge due_soon"
-                                        style={{ marginLeft: 8 }}
-                                      >
-                                        変更済
-                                      </span>
-                                    )}
-                                  </td>
-                                  <td>
                                     <button
                                       type="button"
                                       className="btn btn-sm"
@@ -807,13 +925,60 @@ export function ManagementPanel({
                                     >
                                       <Edit3 size={13} /> 編集
                                     </button>
-                                  </td>
-                                </tr>
+                                  </div>
+
+                                  <div className="narrow-card-grid">
+                                    <div className="narrow-card-kv">
+                                      <span className="narrow-card-label">現在の設定状態</span>
+                                      <span className="narrow-card-val">
+                                        {c.currentValue || '—'}
+                                        {isChanged && (
+                                          <span
+                                            className="status-badge due_soon"
+                                            style={{ marginLeft: 8 }}
+                                          >
+                                            変更済
+                                          </span>
+                                        )}
+                                      </span>
+                                    </div>
+                                    <div className="narrow-card-kv">
+                                      <span className="narrow-card-label">変更場所</span>
+                                      <span className="narrow-card-val">
+                                        <span
+                                          className={`performer-badge ${c.scope === 'dealer' ? 'shop' : 'self'}`}
+                                        >
+                                          {c.scope === 'cid'
+                                            ? 'CID設定'
+                                            : c.scope === 'dealer'
+                                              ? '販売店のみ'
+                                              : 'CID / 販売店'}
+                                        </span>
+                                      </span>
+                                    </div>
+                                    <div className="narrow-card-kv">
+                                      <span className="narrow-card-label">選択肢</span>
+                                      <span className="narrow-card-val">
+                                        {c.availableOptions || '—'}
+                                      </span>
+                                    </div>
+                                    <div className="narrow-card-kv">
+                                      <span className="narrow-card-label">初期設定</span>
+                                      <span
+                                        className="narrow-card-val"
+                                        style={{ color: '#64748b' }}
+                                      >
+                                        {c.defaultValue || '—'}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </article>
                               );
                             })}
-                        </tbody>
-                      </table>
-                    </div>
+                          </div>
+                        </>
+                      );
+                    })()
                   )}
                 </>
               )}
