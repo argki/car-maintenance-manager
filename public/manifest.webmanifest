@@ -2,21 +2,21 @@
   "name": "愛車整備状態管理",
   "short_name": "愛車整備",
   "description": "愛車の整備状態・純正規格・現在装着型番・整備履歴を一元管理するローカルWebアプリ",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f8fafc",
   "theme_color": "#0f172a",
   "lang": "ja",
   "icons": [
     {
-      "src": "/assets/icon.png",
+      "src": "./assets/icon.png",
       "sizes": "256x256",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/assets/icon.ico",
+      "src": "./assets/icon.ico",
       "sizes": "16x16 32x32 48x48 64x64 128x128 256x256",
       "type": "image/x-icon"
     }

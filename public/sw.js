@@ -1,5 +1,5 @@
 const CACHE_NAME = 'car-maint-offline-v1';
-const OFFLINE_ASSETS = ['/offline.html', '/assets/icon.png', '/manifest.webmanifest'];
+const OFFLINE_ASSETS = ['./offline.html', './assets/icon.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(async () => {
-        const cached = await caches.match('/offline.html');
+        const cached = await caches.match('./offline.html');
         return cached || new Response('Offline', { status: 503, statusText: 'Offline' });
       }),
     );

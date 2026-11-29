@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Car, Plus } from 'lucide-react';
-import { api, CLIENT_ID } from './api.js';
+import { api, CLIENT_ID, IS_STATIC_MODE, LOCAL_STORAGE_STORE_KEY } from './api.js';
 import { HeaderBar, type SaveStatus } from './components/HeaderBar.js';
 import { MaintenanceList, type ListFilterState } from './components/MaintenanceList.js';
 import { ManagementPanel } from './components/ManagementPanel.js';
@@ -165,8 +165,23 @@ export function App() {
     return undefined;
   }, [isEditingModalOpen, pendingRemoteUpdate, fetchStore]);
 
-  // SSE リアルタイム同期
+  // SSE リアルタイム同期（静的モード時は storage イベントで他タブ同期）
   useEffect(() => {
+    if (IS_STATIC_MODE) {
+      const onStorage = (ev: StorageEvent) => {
+        if (ev.key !== LOCAL_STORAGE_STORE_KEY) return;
+        if (isEditingRef.current) {
+          setPendingRemoteUpdate(true);
+        } else {
+          void fetchStore();
+        }
+      };
+      window.addEventListener('storage', onStorage);
+      return () => {
+        window.removeEventListener('storage', onStorage);
+      };
+    }
+
     let hasConnectedOnce = false;
     const es = new EventSource('/api/events');
 

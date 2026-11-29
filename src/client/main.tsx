@@ -14,7 +14,7 @@ if (rootEl) {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js').catch(() => {
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
       // Ignore SW registration errors in unsupported/dev contexts
     });
   });
